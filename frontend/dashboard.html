@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div id="dashboardAlert" class="alert-banner alert-error hidden"></div>
+
+        <!-- Summary KPI Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Medicines</span>
+              <span class="badge badge-neutral">Vault</span>
+            </div>
+            <div class="kpi-value" id="kpiTotal">--</div>
+            <div class="kpi-sub">Active household records</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Expiring Within 30 Days</span>
+              <span class="badge badge-warning">Warning</span>
+            </div>
+            <div class="kpi-value" id="kpiExpiring30" style="color: var(--warning-text);">--</div>
+            <div class="kpi-sub">Includes &le; 7-day critical items</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Expired Medicines</span>
+              <span class="badge badge-expired">Expired</span>
+            </div>
+            <div class="kpi-value" id="kpiExpired" style="color: var(--danger-text);">--</div>
+            <div class="kpi-sub">Needs safe disposal or removal</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Low Stock Medicines</span>
+              <span class="badge badge-low-stock">Refill</span>
+            </div>
+            <div class="kpi-value" id="kpiLowStock" style="color: var(--info-text);">--</div>
+            <div class="kpi-sub">At or below minimum threshold</div>
+          </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="card" style="margin-bottom: 20px;">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <h2 class="card-title">Quick Actions</h2>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="add-medicine.html" class="btn btn-primary">+ Add Medicine</a>
+            <a href="medicines.html" class="btn btn-outline">Open Medicine Vault</a>
+            <a href="alerts.html" class="btn btn-outline">Review Expiry &amp; Stock Alerts</a>
+            <a href="family.html" class="btn btn-outline">Manage Family Members</a>
+            <a href="reports.html" class="btn btn-outline">Export CSV Reports</a>
+          </div>
+        </section>
+
+        <!-- Dashboard Lists -->
+        <section class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Upcoming Expiry (PriorityQueue)</h2>
+              <a href="alerts.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div id="upcomingExpiryList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Low Stock Alerts</h2>
+              <a href="alerts.html#low-stock" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div id="lowStockList"></div>
+          </div>
+
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-header">
+              <h2 class="card-title">Recently Added Medicines</h2>
+              <a href="medicines.html" class="btn btn-outline btn-sm">View Vault</a>
+            </div>
+            <div id="recentMedicinesList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

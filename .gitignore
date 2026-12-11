@@ -1,0 +1,16 @@
+# Compiled Java artifacts
+backend/out/
+backend/out-test/
+*.class
+*.jar
+
+# Runtime CSV data
+backend/data/*.csv
+backend/data/*.tmp
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

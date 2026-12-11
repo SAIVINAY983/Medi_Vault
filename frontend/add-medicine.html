@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Medicine — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div style="max-width: 780px;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="formTitle">Add New Medicine</h2>
+              <a href="medicines.html" class="btn btn-outline btn-sm">Back to Vault</a>
+            </div>
+
+            <div id="formAlert" class="alert-banner alert-error hidden"></div>
+
+            <form id="medicineForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="name">Medicine Name <span class="required">*</span></label>
+                  <input class="form-control" type="text" id="name" required placeholder="e.g. Paracetamol 500mg" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="category">Category <span class="required">*</span></label>
+                  <select class="form-control" id="category" required>
+                    <option value="">Select category</option>
+                    <option value="Pain Relief">Pain Relief</option>
+                    <option value="Antibiotic">Antibiotic</option>
+                    <option value="Allergy">Allergy</option>
+                    <option value="Vitamins &amp; Supplements">Vitamins &amp; Supplements</option>
+                    <option value="First Aid">First Aid</option>
+                    <option value="Digestive">Digestive</option>
+                    <option value="Cold &amp; Flu">Cold &amp; Flu</option>
+                    <option value="Chronic Care">Chronic Care</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="familyMemberId">Family Member</label>
+                  <select class="form-control" id="familyMemberId">
+                    <option value="">General Household</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="batchNumber">Batch Number (optional)</label>
+                  <input class="form-control" type="text" id="batchNumber" placeholder="e.g. BTH-2026-04" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="quantity">Available Quantity <span class="required">*</span></label>
+                  <input class="form-control" type="number" id="quantity" min="0" required placeholder="e.g. 20" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="minThreshold">Minimum Stock Threshold <span class="required">*</span></label>
+                  <input class="form-control" type="number" id="minThreshold" min="0" required placeholder="e.g. 5" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="expiryDate">Expiry Date <span class="required">*</span></label>
+                  <input class="form-control" type="date" id="expiryDate" required />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="purchaseDate">Purchase Date (optional)</label>
+                  <input class="form-control" type="date" id="purchaseDate" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="notes">Notes (optional)</label>
+                <textarea class="form-control" id="notes" rows="3" placeholder="Storage location, packaging note, etc."></textarea>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px;">
+                <a href="medicines.html" class="btn btn-outline">Cancel</a>
+                <button type="submit" id="saveBtn" class="btn btn-primary">Save Medicine</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Replenishment History (shown in edit mode) -->
+          <div class="card hidden" id="refillHistoryCard" style="margin-top: 20px;">
+            <div class="card-header">
+              <h2 class="card-title">Replenishment History</h2>
+            </div>
+            <div id="refillHistoryList"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/add-medicine.js"></script>
+</body>
+</html>

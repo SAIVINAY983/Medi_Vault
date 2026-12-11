@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <select id="reportTypeSelect" class="form-control">
+              <option value="inventory">Complete Inventory Report</option>
+              <option value="expired">Expired Medicine Report</option>
+              <option value="upcoming">Upcoming Expiry Report (&le; 30 Days)</option>
+              <option value="low-stock">Low-Stock Report</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="exportCsvBtn">Export CSV</button>
+        </div>
+
+        <div class="card" style="margin-bottom: 18px;">
+          <div id="reportSummary" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 0.92rem;"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Category</th>
+                <th>Family Member</th>
+                <th>Quantity</th>
+                <th>Min Threshold</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody">
+              <tr><td colspan="7" class="empty-state">Loading report...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

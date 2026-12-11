@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicine Vault — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="searchInput" class="form-control search-input" placeholder="Search by medicine name or batch..." />
+            <select id="categoryFilter" class="form-control">
+              <option value="">All Categories</option>
+              <option value="Pain Relief">Pain Relief</option>
+              <option value="Antibiotic">Antibiotic</option>
+              <option value="Allergy">Allergy</option>
+              <option value="Vitamins &amp; Supplements">Vitamins &amp; Supplements</option>
+              <option value="First Aid">First Aid</option>
+              <option value="Digestive">Digestive</option>
+              <option value="Cold &amp; Flu">Cold &amp; Flu</option>
+              <option value="Chronic Care">Chronic Care</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="familyFilter" class="form-control">
+              <option value="">All Family Members</option>
+            </select>
+            <select id="sortSelect" class="form-control">
+              <option value="expiryAsc">Sort: Expiry (Earliest First)</option>
+              <option value="expiryDesc">Sort: Expiry (Latest First)</option>
+              <option value="nameAsc">Sort: Name (A-Z)</option>
+              <option value="qtyAsc">Sort: Quantity (Low-High)</option>
+            </select>
+          </div>
+          <a href="add-medicine.html" class="btn btn-primary">+ Add Medicine</a>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Category</th>
+                <th>Family Member</th>
+                <th>Quantity</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="medicinesTableBody">
+              <tr><td colspan="7" class="empty-state">Loading medicines...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Refill Modal -->
+  <div class="modal-backdrop hidden" id="refillModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="card-title">Refill / Update Stock</h3>
+        <button class="modal-close" id="closeRefillModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="refillForm">
+        <input type="hidden" id="refillMedicineId" />
+        <p id="refillMedicineLabel" class="text-secondary" style="margin-bottom: 14px; font-size: 0.9rem;"></p>
+        <div class="form-group">
+          <label class="form-label" for="refillMode">Action</label>
+          <select class="form-control" id="refillMode">
+            <option value="add">Add Refill Units (+)</option>
+            <option value="set">Set Exact Quantity (=)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="refillQty">Units <span class="required">*</span></label>
+          <input class="form-control" type="number" id="refillQty" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="refillDate">Refill Date</label>
+          <input class="form-control" type="date" id="refillDate" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="refillNotes">Note (optional)</label>
+          <input class="form-control" type="text" id="refillNotes" placeholder="e.g. Restocked from local pharmacy" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+          <button type="button" class="btn btn-outline" id="cancelRefillBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Stock Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/medicines.js"></script>
+</body>
+</html>

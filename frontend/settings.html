@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div style="max-width: 680px; display: flex; flex-direction: column; gap: 20px;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">User Profile</h2>
+            </div>
+            <div id="profileDetails" style="display: grid; gap: 12px; font-size: 0.93rem;">
+              <p class="text-muted">Loading profile...</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Application Preferences</h2>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="apiBaseDisplay">Connected Backend API</label>
+              <input class="form-control" type="text" id="apiBaseDisplay" readonly />
+              <span class="form-hint">Configured centrally in <code>js/config.js</code>.</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Session</h2>
+            </div>
+            <p class="text-secondary" style="margin-bottom: 14px; font-size: 0.9rem;">
+              Sign out of your MediVault session on this device.
+            </p>
+            <button class="btn btn-danger" id="settingsLogoutBtn">Logout</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

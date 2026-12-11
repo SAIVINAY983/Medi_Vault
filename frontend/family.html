@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Members — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div class="toolbar">
+          <div>
+            <p class="text-secondary" style="font-size: 0.92rem;">Organize household medicines by family member.</p>
+          </div>
+          <button class="btn btn-primary" id="openAddFamilyBtn">+ Add Family Member</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Relationship</th>
+                <th>Assigned Medicines</th>
+                <th>Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="familyTableBody">
+              <tr><td colspan="5" class="empty-state">Loading family members...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Family Modal -->
+  <div class="modal-backdrop hidden" id="familyModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="card-title" id="familyModalTitle">Add Family Member</h3>
+        <button class="modal-close" id="closeFamilyModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="familyFormAlert" class="alert-banner alert-error hidden"></div>
+      <form id="familyForm">
+        <input type="hidden" id="familyId" />
+        <div class="form-group">
+          <label class="form-label" for="memberName">Full Name <span class="required">*</span></label>
+          <input class="form-control" type="text" id="memberName" required placeholder="e.g. Priya Sharma" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="memberRelation">Relationship <span class="required">*</span></label>
+          <input class="form-control" type="text" id="memberRelation" required placeholder="e.g. Mother, Child, Self" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="memberNotes">Notes (optional)</label>
+          <textarea class="form-control" id="memberNotes" rows="2" placeholder="Optional household note"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+          <button type="button" class="btn btn-outline" id="cancelFamilyBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/family.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alerts — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Already Expired</h2>
+              <span class="badge badge-expired" id="countExpired">0</span>
+            </div>
+            <div id="expiredList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Expiring Within 7 Days</h2>
+              <span class="badge badge-critical" id="count7Days">0</span>
+            </div>
+            <div id="expiring7List"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Expiring Within 30 Days</h2>
+              <span class="badge badge-warning" id="count30Days">0</span>
+            </div>
+            <div id="expiring30List"></div>
+          </div>
+
+          <div class="card" id="low-stock">
+            <div class="card-header">
+              <h2 class="card-title">Low Stock Medicines</h2>
+              <span class="badge badge-low-stock" id="countLowStock">0</span>
+            </div>
+            <div id="lowStockAlertsList"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/alerts.js"></script>
+</body>
+</html>
