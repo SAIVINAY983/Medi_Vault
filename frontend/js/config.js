@@ -9,5 +9,5 @@ window.MEDIVAULT_CONFIG = {
   API_BASE_URL:
     window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? (window.location.port === '5500' ? 'http://localhost:8080' : window.location.origin)
-      : 'https://YOUR-RENDER-BACKEND.onrender.com'
+      : 'https://medivault-backend-shik.onrender.com'
 };
