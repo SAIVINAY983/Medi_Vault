@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archived Medicines — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div class="toolbar">
+          <p class="text-secondary" style="font-size: 0.92rem;">
+            Archived medicines are hidden from active inventory and alerts, while preserving historical refill and activity logs.
+          </p>
+          <a href="medicines.html" class="btn btn-outline">Back to Active Vault</a>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Category</th>
+                <th>Family Member</th>
+                <th>Quantity</th>
+                <th>Expiry Date</th>
+                <th>Archived At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="archivedTableBody">
+              <tr><td colspan="7" class="empty-state">Loading archived medicines...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/archived.js"></script>
+</body>
+</html>

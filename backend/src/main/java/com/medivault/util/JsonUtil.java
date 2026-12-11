@@ -43,6 +43,13 @@ public final class JsonUtil {
         }
     }
 
+    public static boolean getBoolean(Map<String, Object> map, String key) {
+        Object v = map.get(key);
+        if (v instanceof Boolean) return (Boolean) v;
+        if (v == null) return false;
+        return "true".equalsIgnoreCase(String.valueOf(v).trim());
+    }
+
     public static String toJson(Object value) {
         StringBuilder sb = new StringBuilder();
         writeJson(value, sb);

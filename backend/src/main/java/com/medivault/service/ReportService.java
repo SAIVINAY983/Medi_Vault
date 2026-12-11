@@ -5,11 +5,12 @@ import com.medivault.util.CsvUtil;
 import com.medivault.util.DateUtil;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Generates inventory, expired, upcoming expiry, and low-stock reports with safe CSV export.
+ * Generates inventory, expired, upcoming expiry, low-stock, family-wise, and purchase reports with safe CSV export.
  */
 public class ReportService {
     private static final List<String> EXPORT_HEADERS = List.of(
@@ -19,15 +20,23 @@ public class ReportService {
     );
 
     private final MedicineService medicineService;
+    private final PurchaseService purchaseService;
 
-    public ReportService(MedicineService medicineService) {
+    public ReportService(MedicineService medicineService, PurchaseService purchaseService) {
         this.medicineService = medicineService;
+        this.purchaseService = purchaseService;
     }
 
+    @SuppressWarnings("unchecked")
     public List<Map<String, Object>> getReport(String userId, String type) {
+        String normalized = type == null ? "inventory" : type.trim().toLowerCase();
+        if ("purchases".equals(normalized)) {
+            Map<String, Object> res = purchaseService.listPurchases(userId, null, null, null, null);
+            return (List<Map<String, Object>>) res.get("purchases");
+        }
+
         List<Medicine> ordered = medicineService.getMedicinesPrioritizedByExpiry(userId);
         List<Map<String, Object>> rows = new ArrayList<>();
-        String normalized = type == null ? "inventory" : type.trim().toLowerCase();
 
         for (Medicine m : ordered) {
             String status = DateUtil.classifyExpiryStatus(m.getExpiryDate());
@@ -40,6 +49,9 @@ public class ReportService {
             if (include) {
                 rows.add(m.toMap(medicineService.resolveFamilyName(userId, m.getFamilyMemberId())));
             }
+        }
+        if ("family".equals(normalized)) {
+            rows.sort(Comparator.comparing(r -> String.valueOf(r.get("familyMemberName")), String.CASE_INSENSITIVE_ORDER));
         }
         return rows;
     }

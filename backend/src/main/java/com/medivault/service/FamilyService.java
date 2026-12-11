@@ -19,10 +19,12 @@ import java.util.UUID;
 public class FamilyService {
     private final FamilyRepository familyRepository;
     private final MedicineRepository medicineRepository;
+    private final ActivityService activityService;
 
-    public FamilyService(FamilyRepository familyRepository, MedicineRepository medicineRepository) {
+    public FamilyService(FamilyRepository familyRepository, MedicineRepository medicineRepository, ActivityService activityService) {
         this.familyRepository = familyRepository;
         this.medicineRepository = medicineRepository;
+        this.activityService = activityService;
     }
 
     public List<Map<String, Object>> listFamilyMembers(String userId) {
@@ -58,6 +60,8 @@ public class FamilyService {
                 ValidationUtil.safeTrim(notes)
         );
         familyRepository.save(fm);
+        activityService.log(userId, "FAMILY_ADDED", "", "",
+                "Added family member: " + fm.getName() + " (" + fm.getRelationship() + ")", "", fm.getName());
         return fm.toMap(0);
     }
 
@@ -91,6 +95,8 @@ public class FamilyService {
             throw new IllegalStateException("Cannot delete family member while " + assigned + " medicine(s) are assigned to them. Reassign or remove those medicines first.");
         }
         familyRepository.delete(id);
+        activityService.log(userId, "FAMILY_DELETED", "", "",
+                "Deleted family member: " + existing.getName(), existing.getName(), "");
     }
 
     private int countMedicines(String userId, String familyMemberId) {

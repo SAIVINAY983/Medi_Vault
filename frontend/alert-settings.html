@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alert Settings — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div style="max-width: 680px;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Custom Expiry &amp; Low-Stock Alert Preferences</h2>
+            </div>
+
+            <div id="alertSettingsBanner" class="alert-banner hidden"></div>
+
+            <form id="alertSettingsForm">
+              <div class="form-group">
+                <label class="form-label">Expiry Alert Periods</label>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+                  <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="enable7Days" />
+                    <span>Enable <strong>7-day</strong> critical expiry alerts</span>
+                  </label>
+                  <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="enable15Days" />
+                    <span>Enable <strong>15-day</strong> upcoming expiry alerts</span>
+                  </label>
+                  <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="enable30Days" />
+                    <span>Enable <strong>30-day</strong> early expiry alerts</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="customWarningDays">Custom Warning Window (Days)</label>
+                  <input class="form-control" type="number" id="customWarningDays" min="1" max="365" required />
+                  <span class="form-hint">Between 1 and 365 days.</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="defaultLowStockThreshold">Default Low-Stock Threshold</label>
+                  <input class="form-control" type="number" id="defaultLowStockThreshold" min="0" required />
+                  <span class="form-hint">Suggested minimum units for new medicines.</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer;">
+                  <input type="checkbox" id="lowStockAlertsEnabled" />
+                  <span>Enable <strong>Low-Stock</strong> alerts on Alerts page</span>
+                </label>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+                <a href="alerts.html" class="btn btn-outline">View Alerts</a>
+                <button type="submit" class="btn btn-primary" id="saveAlertSettingsBtn">Save Preferences</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/alert-settings.js"></script>
+</body>
+</html>

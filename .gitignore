@@ -5,6 +5,8 @@ backend/out-test/
 *.jar
 
 # Runtime CSV data
+data/*.csv
+data/*.tmp
 backend/data/*.csv
 backend/data/*.tmp
 

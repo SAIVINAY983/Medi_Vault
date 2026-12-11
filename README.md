@@ -99,10 +99,16 @@ java -cp backend/out-test com.medivault.MediVaultTests
 | **Health** | `GET /api/health` |
 | **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
 | **Dashboard** | `GET /api/dashboard` |
-| **Medicines** | `GET /api/medicines`, `POST /api/medicines`, `GET /api/medicines/{id}`, `PUT /api/medicines/{id}`, `DELETE /api/medicines/{id}` |
+| **Medicines** | `GET /api/medicines`, `POST /api/medicines` (supports `allowDuplicate`), `GET /api/medicines/{id}`, `PUT /api/medicines/{id}`, `DELETE /api/medicines/{id}`, `GET /api/medicines/archived`, `POST /api/medicines/{id}/archive`, `POST /api/medicines/{id}/restore` |
+| **Bulk Import** | `GET /api/medicines/import/template`, `POST /api/medicines/import/preview`, `POST /api/medicines/import/confirm` |
+| **Purchase History** | `GET /api/purchases`, `POST /api/purchases` |
 | **Family** | `GET /api/family`, `POST /api/family`, `PUT /api/family/{id}`, `DELETE /api/family/{id}` |
+| **Activity History** | `GET /api/activities?search=&type=&from=&to=` |
+| **Analytics** | `GET /api/analytics` |
+| **Alert Settings** | `GET /api/settings/alerts`, `PUT /api/settings/alerts` |
+| **Backup & Restore** | `GET /api/backup/export`, `POST /api/backup/preview`, `POST /api/backup/restore` |
 | **Alerts** | `GET /api/alerts/expiry`, `GET /api/alerts/low-stock` |
-| **Reports** | `GET /api/reports/inventory`, `GET /api/reports/expired`, `GET /api/reports/upcoming`, `GET /api/reports/low-stock`, `GET /api/reports/export?type=...` |
+| **Reports** | `GET /api/reports/inventory`, `GET /api/reports/expired`, `GET /api/reports/upcoming`, `GET /api/reports/low-stock`, `GET /api/reports/family`, `GET /api/reports/purchases`, `GET /api/reports/export?type=...` |
 
 ---
 

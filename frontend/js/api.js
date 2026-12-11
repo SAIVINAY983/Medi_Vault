@@ -61,9 +61,24 @@ const MediVaultApi = (() => {
 
     if (!response.ok) {
       const msg = (data && data.error) ? data.error : `Request failed (${response.status})`;
-      throw new Error(msg);
+      const err = new Error(msg);
+      err.status = response.status;
+      err.data = data;
+      throw err;
     }
     return data;
+  }
+
+  function downloadTextAsCsv(filename, textContent) {
+    const blob = new Blob([textContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
   async function downloadCsv(path, fallbackFilename) {
@@ -134,6 +149,7 @@ const MediVaultApi = (() => {
     getStoredUser,
     request,
     downloadCsv,
+    downloadTextAsCsv,
     escapeHtml,
     showToast,
     renderExpiryBadge

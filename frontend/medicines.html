@@ -31,6 +31,14 @@
             <select id="familyFilter" class="form-control">
               <option value="">All Family Members</option>
             </select>
+            <select id="statusFilter" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="EXPIRING_7">Expiring &le; 7 Days</option>
+              <option value="EXPIRING_30">Expiring &le; 30 Days</option>
+              <option value="SAFE">Safe (&gt; 30 Days)</option>
+              <option value="LOW_STOCK">Low Stock</option>
+            </select>
             <select id="sortSelect" class="form-control">
               <option value="expiryAsc">Sort: Expiry (Earliest First)</option>
               <option value="expiryDesc">Sort: Expiry (Latest First)</option>
@@ -38,10 +46,13 @@
               <option value="qtyAsc">Sort: Quantity (Low-High)</option>
             </select>
           </div>
-          <a href="add-medicine.html" class="btn btn-primary">+ Add Medicine</a>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-outline" id="openImportModalBtn">Import Medicines (CSV)</button>
+            <a href="add-medicine.html" class="btn btn-primary">+ Add Medicine</a>
+          </div>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap vault-desktop-table">
           <table class="data-table">
             <thead>
               <tr>
@@ -58,7 +69,16 @@
               <tr><td colspan="7" class="empty-state">Loading medicines...</td></tr>
             </tbody>
           </table>
+          <div class="pagination-bar hidden" id="vaultPagination">
+            <span id="vaultPageInfo"></span>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="vaultPrevBtn">Previous</button>
+              <button type="button" class="btn btn-outline btn-sm" id="vaultNextBtn">Next</button>
+            </div>
+          </div>
         </div>
+
+        <div class="vault-mobile-cards" id="medicinesMobileCards"></div>
       </main>
     </div>
   </div>
@@ -97,6 +117,75 @@
           <button type="submit" class="btn btn-primary">Save Stock Update</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Bulk CSV Import Modal -->
+  <div class="modal-backdrop hidden" id="importModal">
+    <div class="modal-box" style="max-width: 780px;">
+      <div class="modal-header">
+        <h3 class="card-title">Bulk CSV Medicine Import</h3>
+        <button class="modal-close" id="closeImportModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="importAlert" class="alert-banner alert-error hidden"></div>
+
+      <div class="upload-dropzone" style="margin-bottom: 16px;">
+        <p style="font-size: 0.9rem; font-weight: 600; color: var(--navy-900); margin-bottom: 10px;">
+          Prepare and upload your medicine CSV file
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;">
+          <button type="button" class="btn btn-outline btn-sm" id="downloadTemplateBtn">1. Download Sample CSV Template</button>
+          <label class="btn btn-navy btn-sm" style="cursor: pointer;">
+            2. Upload CSV File
+            <input type="file" id="importFileInput" accept=".csv,text/csv" class="hidden" />
+          </label>
+        </div>
+        <div id="importFileName" class="text-muted" style="font-size: 0.82rem; margin-top: 8px;">No file selected</div>
+      </div>
+
+      <div id="importPreviewSection" class="hidden">
+        <div id="importSummaryBar" class="card" style="background: var(--bg-secondary); padding: 12px 16px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.88rem;"></div>
+
+        <div id="importDuplicateOption" class="hidden" style="margin-bottom: 12px;">
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
+            <input type="checkbox" id="importAllowDuplicates" />
+            <span>Import duplicate rows anyway (unchecked = skip duplicates)</span>
+          </label>
+        </div>
+
+        <div class="table-wrap" style="max-height: 280px; overflow-y: auto; margin-bottom: 14px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Medicine</th>
+                <th>Family</th>
+                <th>Qty</th>
+                <th>Expiry</th>
+                <th>Validation</th>
+              </tr>
+            </thead>
+            <tbody id="importPreviewBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+          <button type="button" class="btn btn-outline btn-sm hidden" id="downloadRejectedBtn">Download Rejected Rows CSV</button>
+          <div style="display: flex; gap: 10px; margin-left: auto;">
+            <button type="button" class="btn btn-outline" id="cancelImportBtn">Close</button>
+            <button type="button" class="btn btn-primary" id="confirmImportBtn">Confirm Import</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="importResultSection" class="hidden">
+        <div class="alert-banner alert-success" id="importResultBanner"></div>
+        <div style="display: flex; justify-content: space-between; gap: 10px;">
+          <button type="button" class="btn btn-outline btn-sm hidden" id="downloadRejectedAfterBtn">Download Rejected Rows CSV</button>
+          <button type="button" class="btn btn-primary" id="finishImportBtn" style="margin-left: auto;">Done</button>
+        </div>
+      </div>
     </div>
   </div>
 

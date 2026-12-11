@@ -13,6 +13,13 @@
     <div class="main-wrapper">
       <header class="topbar" id="topbar"></header>
       <main class="main-content">
+        <div class="toolbar">
+          <p class="text-secondary" style="font-size: 0.9rem;">
+            Prioritized expiry monitoring and low-stock alerts based on your preferences.
+          </p>
+          <a href="alert-settings.html" class="btn btn-outline btn-sm">Configure Alert Settings</a>
+        </div>
+
         <div class="dashboard-grid">
           <div class="card">
             <div class="card-header">
@@ -44,6 +51,14 @@
               <span class="badge badge-low-stock" id="countLowStock">0</span>
             </div>
             <div id="lowStockAlertsList"></div>
+          </div>
+
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-header">
+              <h2 class="card-title">Safe (&gt; 30 Days Remaining)</h2>
+              <span class="badge badge-safe" id="countSafe">0</span>
+            </div>
+            <div id="safeList"></div>
           </div>
         </div>
       </main>

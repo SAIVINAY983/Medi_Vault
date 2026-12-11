@@ -30,12 +30,31 @@ public class MedicineService {
     private final MedicineRepository medicineRepository;
     private final FamilyRepository familyRepository;
     private final RefillRepository refillRepository;
+    private final ActivityService activityService;
     private final Map<String, PriorityQueue<Medicine>> userExpiryQueues = new HashMap<>();
 
-    public MedicineService(MedicineRepository medicineRepository, FamilyRepository familyRepository, RefillRepository refillRepository) {
+    public MedicineService(
+            MedicineRepository medicineRepository,
+            FamilyRepository familyRepository,
+            RefillRepository refillRepository,
+            ActivityService activityService) {
         this.medicineRepository = medicineRepository;
         this.familyRepository = familyRepository;
         this.refillRepository = refillRepository;
+        this.activityService = activityService;
+    }
+
+    public static class DuplicateMedicineException extends RuntimeException {
+        private final Map<String, Object> existingMedicine;
+
+        public DuplicateMedicineException(String message, Map<String, Object> existingMedicine) {
+            super(message);
+            this.existingMedicine = existingMedicine;
+        }
+
+        public Map<String, Object> getExistingMedicine() {
+            return existingMedicine;
+        }
     }
 
     /**
@@ -119,6 +138,23 @@ public class MedicineService {
         return detail;
     }
 
+    public Medicine findDuplicate(String userId, String name, String batchNumber) {
+        String normName = normalizeKey(name);
+        String normBatch = normalizeKey(batchNumber);
+        for (Medicine m : medicineRepository.findAllByUserId(userId)) {
+            if (normalizeKey(m.getName()).equals(normName)
+                    && normalizeKey(m.getBatchNumber()).equals(normBatch)) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    public static String normalizeKey(String value) {
+        if (value == null) return "";
+        return value.trim().replaceAll("\\s+", " ").toLowerCase();
+    }
+
     public Map<String, Object> createMedicine(
             String userId,
             String name,
@@ -130,7 +166,34 @@ public class MedicineService {
             String expiryDateStr,
             String purchaseDateStr,
             String notes) {
+        return createMedicine(userId, name, category, familyMemberId, batchNumber,
+                quantity, minThreshold, expiryDateStr, purchaseDateStr, notes, false, true);
+    }
+
+    public Map<String, Object> createMedicine(
+            String userId,
+            String name,
+            String category,
+            String familyMemberId,
+            String batchNumber,
+            Integer quantity,
+            Integer minThreshold,
+            String expiryDateStr,
+            String purchaseDateStr,
+            String notes,
+            boolean allowDuplicate,
+            boolean logActivity) {
         validateMedicineFields(userId, name, category, familyMemberId, quantity, minThreshold, expiryDateStr);
+
+        if (!allowDuplicate) {
+            Medicine dup = findDuplicate(userId, name, batchNumber);
+            if (dup != null) {
+                throw new DuplicateMedicineException(
+                        "A medicine with this name and batch number already exists in your vault.",
+                        dup.toMap(resolveFamilyName(userId, dup.getFamilyMemberId()))
+                );
+            }
+        }
 
         LocalDate expiryDate = DateUtil.parseDate(expiryDateStr);
         LocalDate purchaseDate = DateUtil.parseDate(purchaseDateStr);
@@ -167,6 +230,18 @@ public class MedicineService {
                 DateUtil.formatDate(initialRefillDate),
                 "Initial inventory entry"
         ));
+
+        if (logActivity) {
+            activityService.log(
+                    userId,
+                    "MEDICINE_ADDED",
+                    m.getId(),
+                    m.getName(),
+                    "Added " + m.getName() + " (Qty: " + quantity + ", Exp: " + expiryDateStr + ")",
+                    "",
+                    String.valueOf(quantity)
+            );
+        }
 
         return m.toMap(resolveFamilyName(userId, m.getFamilyMemberId()));
     }
@@ -230,14 +305,69 @@ public class MedicineService {
 
         medicineRepository.save(existing);
         refreshPriorityQueue(userId);
+
+        if (nextQty > prevQty) {
+            activityService.log(userId, "MEDICINE_REFILLED", existing.getId(), existing.getName(),
+                    "Refilled " + existing.getName() + " from " + prevQty + " to " + nextQty,
+                    String.valueOf(prevQty), String.valueOf(nextQty));
+        } else if (nextQty < prevQty) {
+            activityService.log(userId, "QUANTITY_UPDATED", existing.getId(), existing.getName(),
+                    "Updated quantity of " + existing.getName() + " from " + prevQty + " to " + nextQty,
+                    String.valueOf(prevQty), String.valueOf(nextQty));
+        } else {
+            activityService.log(userId, "MEDICINE_EDITED", existing.getId(), existing.getName(),
+                    "Edited details for " + existing.getName(), "", "");
+        }
+
         return existing.toMap(resolveFamilyName(userId, existing.getFamilyMemberId()));
     }
 
     public void deleteMedicine(String userId, String medicineId) {
-        requireOwnedMedicine(userId, medicineId);
+        Medicine existing = requireOwnedMedicine(userId, medicineId);
         medicineRepository.delete(medicineId);
         refillRepository.deleteByMedicine(userId, medicineId);
         refreshPriorityQueue(userId);
+        activityService.log(userId, "MEDICINE_DELETED", existing.getId(), existing.getName(),
+                "Permanently deleted " + existing.getName() + " from vault",
+                String.valueOf(existing.getQuantity()), "0");
+    }
+
+    public List<Map<String, Object>> listArchivedMedicines(String userId) {
+        List<Medicine> archived = medicineRepository.findArchivedByUserId(userId);
+        archived.sort(Comparator.comparing(Medicine::getArchivedAt).reversed());
+        List<Map<String, Object>> result = new ArrayList<>(archived.size());
+        for (Medicine m : archived) {
+            result.add(m.toMap(resolveFamilyName(userId, m.getFamilyMemberId())));
+        }
+        return result;
+    }
+
+    public Map<String, Object> archiveMedicine(String userId, String medicineId) {
+        Medicine existing = requireOwnedMedicine(userId, medicineId);
+        if (existing.isArchived()) {
+            throw new IllegalArgumentException("Medicine is already archived.");
+        }
+        existing.setArchived(true);
+        existing.setArchivedAt(Instant.now().toString());
+        medicineRepository.save(existing);
+        refreshPriorityQueue(userId);
+        activityService.log(userId, "MEDICINE_ARCHIVED", existing.getId(), existing.getName(),
+                "Archived " + existing.getName(), "Active", "Archived");
+        return existing.toMap(resolveFamilyName(userId, existing.getFamilyMemberId()));
+    }
+
+    public Map<String, Object> restoreMedicine(String userId, String medicineId) {
+        Medicine existing = requireOwnedMedicine(userId, medicineId);
+        if (!existing.isArchived()) {
+            throw new IllegalArgumentException("Medicine is not archived.");
+        }
+        existing.setArchived(false);
+        existing.setArchivedAt("");
+        medicineRepository.save(existing);
+        refreshPriorityQueue(userId);
+        activityService.log(userId, "MEDICINE_RESTORED", existing.getId(), existing.getName(),
+                "Restored " + existing.getName() + " from archive", "Archived", "Active");
+        return existing.toMap(resolveFamilyName(userId, existing.getFamilyMemberId()));
     }
 
     public Medicine requireOwnedMedicine(String userId, String medicineId) {

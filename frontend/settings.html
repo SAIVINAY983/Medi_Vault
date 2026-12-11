@@ -25,6 +25,58 @@
 
           <div class="card">
             <div class="card-header">
+              <h2 class="card-title">Expiry &amp; Low-Stock Alert Preferences</h2>
+              <a href="alert-settings.html" class="btn btn-outline btn-sm">Configure Alerts</a>
+            </div>
+            <p class="text-secondary" style="font-size: 0.9rem;">
+              Customize 7, 15, and 30-day expiry warning windows and default low-stock thresholds.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Backup &amp; Restore</h2>
+            </div>
+            <p class="text-secondary" style="margin-bottom: 14px; font-size: 0.9rem;">
+              Download a full backup of your medicines, family members, and refill history (excluding passwords and tokens), or restore from a previous backup file.
+            </p>
+            <div class="upload-dropzone" style="margin-bottom: 14px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;">
+                <button type="button" class="btn btn-primary btn-sm" id="downloadBackupBtn">Download Full Backup (.csv)</button>
+                <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+                  Upload Backup File to Restore
+                  <input type="file" id="backupFileInput" accept=".csv,text/csv" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div id="backupAlert" class="alert-banner alert-error hidden"></div>
+            <div id="backupSuccess" class="alert-banner alert-success hidden"></div>
+
+            <div id="backupPreviewBox" class="hidden" style="border-top: 1px solid var(--border); padding-top: 14px; margin-top: 10px;">
+              <div id="backupPreviewSummary" style="margin-bottom: 12px; font-size: 0.9rem;"></div>
+              <div class="form-group">
+                <label class="form-label" for="restoreModeSelect">Restore Mode</label>
+                <select class="form-control" id="restoreModeSelect">
+                  <option value="merge">Merge with existing inventory (safe)</option>
+                  <option value="replace">Replace current inventory with backup</option>
+                </select>
+              </div>
+              <div id="backupDupOption" class="hidden" style="margin-bottom: 12px;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
+                  <input type="checkbox" id="backupAllowDuplicates" />
+                  <span>Restore duplicate medicines anyway (unchecked = skip duplicates in merge mode)</span>
+                </label>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-outline btn-sm" id="cancelRestoreBtn">Cancel</button>
+                <button type="button" class="btn btn-navy btn-sm" id="confirmRestoreBtn">Confirm Restore</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
               <h2 class="card-title">Application Preferences</h2>
             </div>
             <div class="form-group">

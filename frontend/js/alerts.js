@@ -14,16 +14,19 @@
     const expired = expiryData.expired || [];
     const expiring7 = expiryData.expiring7Days || [];
     const expiring30 = expiryData.expiring30Days || [];
+    const safe = expiryData.safe || [];
     const lowStock = lowStockData.lowStock || [];
 
     document.getElementById('countExpired').textContent = expired.length;
     document.getElementById('count7Days').textContent = expiring7.length;
     document.getElementById('count30Days').textContent = expiring30.length;
+    document.getElementById('countSafe').textContent = safe.length;
     document.getElementById('countLowStock').textContent = lowStock.length;
 
     renderAlertList('expiredList', expired, 'No expired medicines in your vault.');
     renderAlertList('expiring7List', expiring7, 'No medicines expiring within 7 days.');
     renderAlertList('expiring30List', expiring30, 'No medicines expiring within 8 to 30 days.');
+    renderAlertList('safeList', safe, 'No safe (> 30 days) medicines recorded yet.');
     renderLowStockList('lowStockAlertsList', lowStock);
   } catch (err) {
     MediVaultApi.showToast(err.message, 'error');

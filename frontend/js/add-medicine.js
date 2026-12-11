@@ -12,6 +12,9 @@
   const formAlert = document.getElementById('formAlert');
   const saveBtn = document.getElementById('saveBtn');
   const familySelect = document.getElementById('familyMemberId');
+  const duplicateModal = document.getElementById('duplicateModal');
+  const duplicateDetails = document.getElementById('duplicateDetails');
+  let pendingPayload = null;
 
   function showError(msg) {
     formAlert.textContent = msg;
@@ -112,18 +115,61 @@
           body: JSON.stringify(payload)
         });
         MediVaultApi.showToast('Medicine updated.');
+        window.location.href = 'medicines.html';
       } else {
-        await MediVaultApi.request('/api/medicines', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        MediVaultApi.showToast('Medicine added to vault.');
+        await submitCreate(payload);
       }
-      window.location.href = 'medicines.html';
+    } catch (err) {
+      if (err.status === 409 && err.data && err.data.duplicate) {
+        pendingPayload = payload;
+        showDuplicateModal(err.data.duplicate);
+      } else {
+        showError(err.message);
+      }
+      saveBtn.disabled = false;
+      saveBtn.textContent = editId ? 'Update Medicine' : 'Save Medicine';
+    }
+  });
+
+  async function submitCreate(payload) {
+    await MediVaultApi.request('/api/medicines', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    MediVaultApi.showToast('Medicine added to vault.');
+    window.location.href = 'medicines.html';
+  }
+
+  function showDuplicateModal(dup) {
+    duplicateDetails.innerHTML = `
+      <div><strong>Name:</strong> ${MediVaultApi.escapeHtml(dup.name)}</div>
+      <div><strong>Batch Number:</strong> ${MediVaultApi.escapeHtml(dup.batchNumber || '—')}</div>
+      <div><strong>Family Member:</strong> ${MediVaultApi.escapeHtml(dup.familyMemberName)}</div>
+      <div><strong>Quantity:</strong> ${dup.quantity}</div>
+      <div><strong>Expiry Date:</strong> ${MediVaultApi.escapeHtml(dup.expiryDate)}</div>
+    `;
+    duplicateModal.classList.remove('hidden');
+  }
+
+  function closeDuplicateModal() {
+    duplicateModal.classList.add('hidden');
+    pendingPayload = null;
+  }
+
+  document.getElementById('closeDuplicateModal').addEventListener('click', closeDuplicateModal);
+  document.getElementById('cancelDuplicateBtn').addEventListener('click', closeDuplicateModal);
+  document.getElementById('proceedDuplicateBtn').addEventListener('click', async () => {
+    if (!pendingPayload) return;
+    const payloadWithOverride = { ...pendingPayload, allowDuplicate: true };
+    closeDuplicateModal();
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+    try {
+      await submitCreate(payloadWithOverride);
     } catch (err) {
       showError(err.message);
       saveBtn.disabled = false;
-      saveBtn.textContent = editId ? 'Update Medicine' : 'Save Medicine';
+      saveBtn.textContent = 'Save Medicine';
     }
   });
 

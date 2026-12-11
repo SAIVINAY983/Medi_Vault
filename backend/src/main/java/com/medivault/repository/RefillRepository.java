@@ -11,7 +11,8 @@ import java.util.List;
 public class RefillRepository {
     private static final String FILE_NAME = "refills.csv";
     private static final List<String> HEADERS = List.of(
-            "id", "userId", "medicineId", "previousQuantity", "newQuantity", "addedUnits", "refillDate", "notes"
+            "id", "userId", "medicineId", "previousQuantity", "newQuantity", "addedUnits",
+            "refillDate", "notes", "purchaseDate", "price", "supplier", "recordType"
     );
 
     private final CsvStore store;
@@ -26,6 +27,10 @@ public class RefillRepository {
         records.clear();
         for (List<String> row : store.readRows(FILE_NAME, HEADERS)) {
             if (row.size() < 8) continue;
+            String purchaseDate = row.size() >= 9 ? row.get(8) : row.get(6);
+            String price = row.size() >= 10 ? row.get(9) : "";
+            String supplier = row.size() >= 11 ? row.get(10) : "";
+            String recordType = row.size() >= 12 ? row.get(11) : "REFILL";
             RefillRecord r = new RefillRecord(
                     row.get(0),
                     row.get(1),
@@ -34,7 +39,11 @@ public class RefillRepository {
                     parseIntSafe(row.get(4)),
                     parseIntSafe(row.get(5)),
                     row.get(6),
-                    row.get(7)
+                    row.get(7),
+                    purchaseDate,
+                    price,
+                    supplier,
+                    recordType
             );
             records.add(r);
         }
@@ -59,7 +68,11 @@ public class RefillRepository {
                     String.valueOf(r.getNewQuantity()),
                     String.valueOf(r.getAddedUnits()),
                     r.getRefillDate(),
-                    r.getNotes()
+                    r.getNotes(),
+                    r.getPurchaseDate(),
+                    r.getPrice(),
+                    r.getSupplier(),
+                    r.getRecordType()
             ));
         }
         store.writeRows(FILE_NAME, HEADERS, rows);
@@ -75,6 +88,16 @@ public class RefillRepository {
         for (int i = records.size() - 1; i >= 0; i--) {
             RefillRecord r = records.get(i);
             if (r.getUserId().equals(userId) && r.getMedicineId().equals(medicineId)) {
+                result.add(r);
+            }
+        }
+        return result;
+    }
+
+    public synchronized List<RefillRecord> findAllByUserId(String userId) {
+        List<RefillRecord> result = new ArrayList<>();
+        for (RefillRecord r : records) {
+            if (r.getUserId().equals(userId)) {
                 result.add(r);
             }
         }

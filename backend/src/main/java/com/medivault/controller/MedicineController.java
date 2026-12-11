@@ -56,7 +56,9 @@ public class MedicineController implements HttpHandler {
                             JsonUtil.getInt(body, "minThreshold"),
                             JsonUtil.getString(body, "expiryDate"),
                             JsonUtil.getString(body, "purchaseDate"),
-                            JsonUtil.getString(body, "notes")
+                            JsonUtil.getString(body, "notes"),
+                            JsonUtil.getBoolean(body, "allowDuplicate"),
+                            true
                     );
                     HttpUtil.sendJson(exchange, 201, Map.of("medicine", created));
                 } else {
@@ -65,8 +67,24 @@ public class MedicineController implements HttpHandler {
                 return;
             }
 
+            if ("/api/medicines/archived".equals(path) && "GET".equals(method)) {
+                HttpUtil.sendJson(exchange, 200, Map.of("archived", medicineService.listArchivedMedicines(user.getId())));
+                return;
+            }
+
             if (path.startsWith("/api/medicines/")) {
-                String id = path.substring("/api/medicines/".length()).trim();
+                String sub = path.substring("/api/medicines/".length()).trim();
+                if (sub.endsWith("/archive") && "POST".equals(method)) {
+                    String id = sub.substring(0, sub.length() - "/archive".length());
+                    HttpUtil.sendJson(exchange, 200, Map.of("medicine", medicineService.archiveMedicine(user.getId(), id)));
+                    return;
+                }
+                if (sub.endsWith("/restore") && "POST".equals(method)) {
+                    String id = sub.substring(0, sub.length() - "/restore".length());
+                    HttpUtil.sendJson(exchange, 200, Map.of("medicine", medicineService.restoreMedicine(user.getId(), id)));
+                    return;
+                }
+                String id = sub;
                 if (id.isEmpty() || id.contains("/")) {
                     HttpUtil.sendError(exchange, 404, "Medicine endpoint not found.");
                     return;
@@ -101,6 +119,11 @@ public class MedicineController implements HttpHandler {
             }
 
             HttpUtil.sendError(exchange, 404, "Endpoint not found.");
+        } catch (MedicineService.DuplicateMedicineException e) {
+            HttpUtil.sendJson(exchange, 409, Map.of(
+                    "error", e.getMessage(),
+                    "duplicate", e.getExistingMedicine()
+            ));
         } catch (IllegalArgumentException e) {
             HttpUtil.sendError(exchange, 400, e.getMessage());
         } catch (SecurityException e) {

@@ -18,10 +18,11 @@
         <a href="#problem-solution">Why MediVault</a>
         <a href="#features">Features</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#benefits">Benefits</a>
+        <a href="#why-choose">Benefits</a>
+        <a href="#security">Privacy &amp; Security</a>
       </nav>
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline">Login</a>
+        <a href="login.html" class="btn btn-outline">Sign In</a>
         <a href="register.html" class="btn btn-primary">Get Started</a>
       </div>
     </div>
@@ -32,44 +33,47 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="hero-pill">Household Medicine Inventory Management</span>
-          <h1>Never lose track of medicine expiry dates or essential refills.</h1>
+          <span class="hero-pill">Household Medicine Inventory Platform</span>
+          <h1>Take Control of Your Household Medicine Inventory.</h1>
           <p>
-            MediVault brings clarity to your household medicine cabinet. Organize medicines by family member,
-            prioritize upcoming expirations automatically, detect low-stock items early, and export clean inventory reports.
+            Track medicine expiry dates, monitor stock levels and manage your household medicine records in one intelligent platform.
           </p>
           <div class="hero-cta">
-            <a href="register.html" class="btn btn-primary btn-lg">Get Started Free</a>
-            <a href="login.html" class="btn btn-outline btn-lg">Login to Vault</a>
+            <a href="register.html" class="btn btn-primary btn-lg">Get Started</a>
+            <a href="login.html" class="btn btn-outline btn-lg">Sign In</a>
           </div>
           <div class="hero-trust">
             <span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-              PriorityQueue Expiry Sorting
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              Priority Expiry Monitoring
             </span>
             <span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-              Family Member Grouping
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              Family Member Vaults
             </span>
             <span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-              CSV Reports &amp; Refill Logs
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              Printable Reports &amp; Backups
             </span>
           </div>
         </div>
 
+        <!-- Live Dark Dashboard Component Preview -->
         <div class="hero-preview" aria-label="MediVault Dashboard Preview">
           <div class="preview-header">
-            <strong style="color: var(--navy-900);">Household Inventory Overview</strong>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <img src="assets/logo.svg" alt="" width="24" height="24" />
+              <strong style="color: var(--text-primary); font-size: 0.94rem;">Household Inventory Summary</strong>
+            </div>
             <span class="badge badge-safe">Live Sync</span>
           </div>
           <div class="preview-stats">
             <div class="preview-stat-box">
-              <div class="label">Tracked Medicines</div>
+              <div class="label">Total Medicines</div>
               <div class="val">24</div>
             </div>
             <div class="preview-stat-box">
-              <div class="label">Expiring &le; 30 Days</div>
+              <div class="label">Expiring Soon</div>
               <div class="val" style="color: var(--warning-text);">3</div>
             </div>
             <div class="preview-stat-box">
@@ -77,176 +81,202 @@
               <div class="val" style="color: var(--danger-text);">1</div>
             </div>
             <div class="preview-stat-box">
-              <div class="label">Low Stock Alerts</div>
+              <div class="label">Low Stock</div>
               <div class="val" style="color: var(--info-text);">2</div>
             </div>
+          </div>
+          <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-primary); font-weight: 700; margin-bottom: 8px;">
+            Upcoming Expiry Queue
           </div>
           <div class="preview-list">
             <div class="preview-row">
               <div>
-                <strong>Paracetamol 500mg</strong>
-                <div class="text-muted" style="font-size: 0.76rem;">General Cabinet &bull; Qty: 18</div>
-              </div>
-              <span class="badge badge-safe">142 days left</span>
-            </div>
-            <div class="preview-row">
-              <div>
                 <strong>Vitamin D3 Drops</strong>
-                <div class="text-muted" style="font-size: 0.76rem;">Aarav &bull; Qty: 1</div>
+                <div class="text-muted" style="font-size: 0.76rem;">Aarav &bull; Batch VD-26 &bull; Qty: 1</div>
               </div>
-              <span class="badge badge-critical">5 days left</span>
+              <span class="badge badge-critical">5d left</span>
             </div>
             <div class="preview-row">
               <div>
                 <strong>Cetirizine 10mg</strong>
-                <div class="text-muted" style="font-size: 0.76rem;">Priya &bull; Qty: 4</div>
+                <div class="text-muted" style="font-size: 0.76rem;">Priya &bull; Min: 5 &bull; Qty: 4</div>
               </div>
               <span class="badge badge-low-stock">Low Stock</span>
+            </div>
+            <div class="preview-row">
+              <div>
+                <strong>Paracetamol 500mg</strong>
+                <div class="text-muted" style="font-size: 0.76rem;">General Household &bull; Qty: 18</div>
+              </div>
+              <span class="badge badge-safe">142d left</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Problem & Solution -->
+    <!-- 1. Problem & Solution -->
     <section id="problem-solution" class="section">
       <div class="container">
         <div class="section-header">
           <div class="section-eyebrow">Problem &amp; Solution</div>
-          <h2>From cluttered medicine drawers to an organized household vault</h2>
+          <h2>Replace scattered medicine drawers with structured clarity</h2>
           <p>
-            Households often discover expired tablets or empty strips right when they need them most.
-            MediVault replaces guesswork with structured tracking.
+            Households often find expired strips or empty bottles only when an item is urgently needed.
+            MediVault brings calm, organized inventory tracking to every home.
           </p>
         </div>
         <div class="grid-2">
           <div class="card">
-            <h3 style="color: var(--danger-text); margin-bottom: 10px;">The Everyday Problem</h3>
+            <h3 style="color: var(--danger-text); margin-bottom: 10px;">Without Structured Tracking</h3>
             <p class="text-secondary">
-              Medicines are stored across drawers, bags, and cabinets for different family members.
-              Without a centralized log, expiry dates go unnoticed, duplicate purchases happen, and essential
-              first-aid or daily items run out unexpectedly.
+              Medicines sit across cabinets and travel kits for multiple family members. Expiry dates pass unnoticed,
+              duplicate packs are bought unnecessarily, and essential supplies run out without warning.
             </p>
           </div>
           <div class="card">
-            <h3 style="color: var(--teal-700); margin-bottom: 10px;">The MediVault Solution</h3>
+            <h3 style="color: var(--teal-700); margin-bottom: 10px;">With MediVault</h3>
             <p class="text-secondary">
-              A focused inventory management platform powered by a Core Java backend. Every medicine is
-              indexed by ID, prioritized by expiry date using a min-heap PriorityQueue, linked to family
-              members, and monitored against your minimum stock thresholds.
+              Every medicine is indexed by ID, prioritized by earliest expiry date, grouped by family member,
+              and tracked against custom low-stock thresholds—with full refill history, backups, and printable reports.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Features -->
+    <!-- 2. Main Features -->
     <section id="features" class="section section-muted">
       <div class="container">
         <div class="section-header">
-          <div class="section-eyebrow">Core Capabilities</div>
-          <h2>Everything needed for safe household inventory control</h2>
+          <div class="section-eyebrow">Main Features</div>
+          <h2>Built for effortless household medicine management</h2>
         </div>
         <div class="grid-3">
           <div class="feature-card">
             <div class="icon-box">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
-            <h3>Priority Expiry Monitoring</h3>
-            <p>Automatically sorts medicines by earliest expiry date, highlighting expired, 7-day critical, and 30-day warning items.</p>
+            <h3>Custom Expiry Alerts</h3>
+            <p>Prioritizes medicines by earliest expiry date with configurable 7, 15, and 30-day alert windows.</p>
           </div>
           <div class="feature-card">
             <div class="icon-box">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
             </div>
-            <h3>Low-Stock &amp; Refill Tracker</h3>
-            <p>Set custom minimum stock thresholds per medicine, detect shortages automatically, and record replenishment history with dates.</p>
+            <h3>Purchase &amp; Refill Tracker</h3>
+            <p>Track available stock, minimum thresholds, purchase dates, suppliers, and complete replenishment logs.</p>
           </div>
           <div class="feature-card">
             <div class="icon-box">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
             </div>
-            <h3>Family Member Organization</h3>
-            <p>Create profiles for each household member, assign medicines cleanly, and filter your vault by person in one click.</p>
+            <h3>Family Member Vaults</h3>
+            <p>Assign medicines to specific family members, view member summaries, and filter inventory in one click.</p>
           </div>
           <div class="feature-card">
             <div class="icon-box">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             </div>
-            <h3>Safe CSV Reports</h3>
-            <p>Generate complete inventory, expired, upcoming expiry, and low-stock reports with formula-injection-protected CSV export.</p>
+            <h3>Inventory Analytics</h3>
+            <p>Visualize category distribution, family breakdowns, expiry health, and 6-month addition &amp; refill trends.</p>
           </div>
           <div class="feature-card">
             <div class="icon-box">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
-            <h3>Isolated User Accounts</h3>
-            <p>Salted password hashing, session-token authentication, and strict per-user data isolation keep household records private.</p>
+            <h3>Bulk Import &amp; Printable Reports</h3>
+            <p>Import medicines via validated CSV templates, export safe CSVs, or print clean PDF-ready reports.</p>
           </div>
           <div class="feature-card">
             <div class="icon-box">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg>
             </div>
-            <h3>Instant Search &amp; Filtering</h3>
-            <p>Search by medicine name or batch number, filter by category or family member, and sort by expiry date effortlessly.</p>
+            <h3>Archive, Backup &amp; Audit Trail</h3>
+            <p>Archive old items without losing history, restore full backups safely, and review every inventory change.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- How It Works -->
+    <!-- 3. How MediVault Works -->
     <section id="how-it-works" class="section">
       <div class="container">
         <div class="section-header">
-          <div class="section-eyebrow">How It Works</div>
-          <h2>Set up your household medicine vault in three steps</h2>
+          <div class="section-eyebrow">How MediVault Works</div>
+          <h2>Three simple steps to an organized cabinet</h2>
         </div>
         <div class="grid-3">
           <div class="card">
             <span class="step-number">1</span>
-            <h3>Create Your Household Account</h3>
-            <p class="text-secondary">Register securely and add your family members so every item has a clear owner.</p>
+            <h3>Create Your Account</h3>
+            <p class="text-secondary">Sign up for your household vault and add profiles for each family member.</p>
           </div>
           <div class="card">
             <span class="step-number">2</span>
-            <h3>Log Medicines &amp; Thresholds</h3>
-            <p class="text-secondary">Enter medicine name, category, quantity, minimum threshold, and expiry date.</p>
+            <h3>Add or Import Medicines</h3>
+            <p class="text-secondary">Log medicines individually or upload a CSV sheet with automatic duplicate checks.</p>
           </div>
           <div class="card">
             <span class="step-number">3</span>
             <h3>Monitor Alerts &amp; Refill</h3>
-            <p class="text-secondary">Review expiry priorities on your dashboard, log refills, and export CSV reports anytime.</p>
+            <p class="text-secondary">Stay ahead of expirations and low stock with real-time alerts, analytics, and reports.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Benefits -->
-    <section id="benefits" class="section section-muted">
+    <!-- 4. Why Choose MediVault -->
+    <section id="why-choose" class="section section-muted">
       <div class="container">
         <div class="section-header">
-          <div class="section-eyebrow">Benefits</div>
-          <h2>Designed for clarity, safety, and zero clutter</h2>
-          <p>MediVault is strictly an inventory management tool—no medical advice, no diagnosis, just reliable organization.</p>
+          <div class="section-eyebrow">Why Choose MediVault</div>
+          <h2>Focused inventory control—zero clutter, zero guesswork</h2>
+          <p>MediVault is strictly an inventory management platform, never offering medical diagnosis or dosage advice.</p>
         </div>
         <div class="grid-3">
           <div class="card">
-            <h3>Reduce Waste</h3>
-            <p class="text-secondary">Spot medicines approaching expiry 30 days in advance and avoid unnecessary duplicate purchases.</p>
+            <h3>Less Waste</h3>
+            <p class="text-secondary">Spot medicines approaching expiry weeks in advance and avoid buying duplicates.</p>
           </div>
           <div class="card">
-            <h3>Prevent Stockouts</h3>
-            <p class="text-secondary">Automated low-stock alerts ensure essential household items are replenished on time.</p>
+            <h3>Fewer Stockouts</h3>
+            <p class="text-secondary">Automated low-stock alerts and refill tracking keep household essentials ready.</p>
           </div>
           <div class="card">
             <h3>Audit-Ready Records</h3>
-            <p class="text-secondary">Keep batch numbers, purchase dates, and refill logs organized for easy review or pharmacy visits.</p>
+            <p class="text-secondary">Keep batch numbers, suppliers, and purchase histories organized for instant reference.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Privacy and Security -->
+    <section id="security" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Privacy &amp; Security</div>
+          <h2>Your household records stay private and isolated</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Salted Password Hashing</h3>
+            <p class="text-secondary">Passwords are protected with salted PBKDF2-HMAC-SHA256 hashing and never stored in plain text.</p>
+          </div>
+          <div class="card">
+            <h3>Strict User Isolation</h3>
+            <p class="text-secondary">Every API endpoint validates session tokens and enforces strict per-user record ownership.</p>
+          </div>
+          <div class="card">
+            <h3>Safe CSV &amp; Backups</h3>
+            <p class="text-secondary">Exports neutralize spreadsheet formula injection, and backups never include passwords or tokens.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- 6. Footer -->
   <footer class="landing-footer">
     <div class="container footer-inner">
       <div class="brand-logo" style="color: #FFFFFF;">

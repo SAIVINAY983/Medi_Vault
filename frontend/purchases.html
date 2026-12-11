@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Purchase &amp; Refill History — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <!-- Summary Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Entries</span></div>
+            <div class="kpi-value" id="sumRecords">0</div>
+            <div class="kpi-sub">Purchases &amp; refills</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Units Purchased</span></div>
+            <div class="kpi-value" id="sumUnits">0</div>
+            <div class="kpi-sub">Cumulative units added</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Recorded Spend</span></div>
+            <div class="kpi-value" id="sumSpend">0.00</div>
+            <div class="kpi-sub">Sum of optional prices</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Suppliers / Pharmacies</span></div>
+            <div class="kpi-value" id="sumSuppliers">0</div>
+            <div class="kpi-sub">Unique sources</div>
+          </div>
+        </section>
+
+        <!-- Filters & Action -->
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <select id="purchaseMedFilter" class="form-control">
+              <option value="">All Medicines</option>
+            </select>
+            <input type="text" id="supplierFilter" class="form-control search-input" placeholder="Filter by supplier or pharmacy..." />
+            <input type="date" id="purchaseFromDate" class="form-control" title="From Date" />
+            <input type="date" id="purchaseToDate" class="form-control" title="To Date" />
+          </div>
+          <button class="btn btn-primary" id="openPurchaseModalBtn">+ Record Purchase / Refill</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Type</th>
+                <th>Qty Purchased</th>
+                <th>Stock Change</th>
+                <th>Purchase Date</th>
+                <th>Refill Date</th>
+                <th>Supplier / Pharmacy</th>
+                <th>Price</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="purchasesTableBody">
+              <tr><td colspan="9" class="empty-state">Loading purchase history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Record Purchase Modal -->
+  <div class="modal-backdrop hidden" id="purchaseModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="card-title">Record Purchase / Refill</h3>
+        <button class="modal-close" id="closePurchaseModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="purchaseFormAlert" class="alert-banner alert-error hidden"></div>
+      <form id="purchaseForm">
+        <div class="form-group">
+          <label class="form-label" for="purchaseMedicineId">Medicine <span class="required">*</span></label>
+          <select class="form-control" id="purchaseMedicineId" required></select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="purchaseQty">Quantity Purchased <span class="required">*</span></label>
+            <input class="form-control" type="number" id="purchaseQty" min="1" required placeholder="e.g. 20" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="purchasePrice">Price (optional)</label>
+            <input class="form-control" type="number" step="0.01" min="0" id="purchasePrice" placeholder="e.g. 120.00" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="purchaseDate">Purchase Date</label>
+            <input class="form-control" type="date" id="purchaseDate" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="refillDate">Refill Date</label>
+            <input class="form-control" type="date" id="refillDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="purchaseSupplier">Supplier / Pharmacy (optional)</label>
+          <input class="form-control" type="text" id="purchaseSupplier" placeholder="e.g. Apollo Pharmacy" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="purchaseNotes">Notes (optional)</label>
+          <input class="form-control" type="text" id="purchaseNotes" placeholder="e.g. Monthly refill" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+          <button type="button" class="btn btn-outline" id="cancelPurchaseBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="savePurchaseBtn">Save Purchase</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/purchases.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activity History — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="activitySearch" class="form-control search-input" placeholder="Search medicine or description..." />
+            <select id="activityTypeFilter" class="form-control">
+              <option value="">All Activity Types</option>
+              <option value="MEDICINE_ADDED">Medicine Added</option>
+              <option value="MEDICINE_EDITED">Medicine Edited</option>
+              <option value="MEDICINE_DELETED">Medicine Deleted</option>
+              <option value="QUANTITY_UPDATED">Quantity Updated</option>
+              <option value="MEDICINE_REFILLED">Medicine Refilled</option>
+              <option value="FAMILY_ADDED">Family Member Added</option>
+              <option value="FAMILY_DELETED">Family Member Deleted</option>
+              <option value="BACKUP_RESTORED">Backup Restored</option>
+            </select>
+            <input type="date" id="activityFromDate" class="form-control" title="From Date" />
+            <input type="date" id="activityToDate" class="form-control" title="To Date" />
+          </div>
+          <button class="btn btn-outline" id="clearFiltersBtn">Reset Filters</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Inventory Activity Timeline</h2>
+            <span class="badge badge-neutral" id="activityCountBadge">0 events</span>
+          </div>
+          <div id="activityTimeline">
+            <div class="empty-state">Loading activity history...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/activity.js"></script>
+</body>
+</html>

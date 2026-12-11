@@ -1,5 +1,6 @@
 package com.medivault.service;
 
+import com.medivault.model.AlertSettings;
 import com.medivault.model.Medicine;
 import com.medivault.util.DateUtil;
 
@@ -14,20 +15,26 @@ import java.util.Map;
  */
 public class AlertService {
     private final MedicineService medicineService;
+    private final AlertSettingsService alertSettingsService;
 
-    public AlertService(MedicineService medicineService) {
+    public AlertService(MedicineService medicineService, AlertSettingsService alertSettingsService) {
         this.medicineService = medicineService;
+        this.alertSettingsService = alertSettingsService;
     }
 
     public Map<String, Object> getExpiryAlerts(String userId) {
+        AlertSettings settings = alertSettingsService.getSettings(userId);
         List<Medicine> ordered = medicineService.getMedicinesPrioritizedByExpiry(userId);
         List<Map<String, Object>> expired = new ArrayList<>();
         List<Map<String, Object>> expiring7 = new ArrayList<>();
+        List<Map<String, Object>> expiring15 = new ArrayList<>();
         List<Map<String, Object>> expiring30 = new ArrayList<>();
+        List<Map<String, Object>> customExpiring = new ArrayList<>();
         List<Map<String, Object>> safe = new ArrayList<>();
 
         for (Medicine m : ordered) {
             Map<String, Object> dto = m.toMap(medicineService.resolveFamilyName(userId, m.getFamilyMemberId()));
+            long days = DateUtil.daysUntilExpiry(m.getExpiryDate());
             String status = DateUtil.classifyExpiryStatus(m.getExpiryDate());
             switch (status) {
                 case "EXPIRED" -> expired.add(dto);
@@ -35,17 +42,30 @@ public class AlertService {
                 case "EXPIRING_30" -> expiring30.add(dto);
                 default -> safe.add(dto);
             }
+            if (days >= 0 && days <= 15) {
+                expiring15.add(dto);
+            }
+            if (days >= 0 && days <= settings.getCustomWarningDays()) {
+                customExpiring.add(dto);
+            }
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
+        result.put("settings", settings.toMap());
         result.put("expired", expired);
-        result.put("expiring7Days", expiring7);
-        result.put("expiring30Days", expiring30);
+        result.put("expiring7Days", settings.isEnable7Days() ? expiring7 : List.of());
+        result.put("expiring15Days", settings.isEnable15Days() ? expiring15 : List.of());
+        result.put("expiring30Days", settings.isEnable30Days() ? expiring30 : List.of());
+        result.put("customExpiring", customExpiring);
         result.put("safe", safe);
         return result;
     }
 
     public List<Map<String, Object>> getLowStockAlerts(String userId) {
+        AlertSettings settings = alertSettingsService.getSettings(userId);
+        if (!settings.isLowStockAlertsEnabled()) {
+            return List.of();
+        }
         List<Medicine> ordered = medicineService.getMedicinesPrioritizedByExpiry(userId);
         List<Map<String, Object>> lowStock = new ArrayList<>();
         for (Medicine m : ordered) {

@@ -5,7 +5,7 @@
   const user = await MediVaultLayout.init();
   if (!user) return;
 
-  const tableBody = document.getElementById('familyTableBody');
+  const grid = document.getElementById('familyCardsGrid');
   const modal = document.getElementById('familyModal');
   const form = document.getElementById('familyForm');
   const formAlert = document.getElementById('familyFormAlert');
@@ -15,48 +15,51 @@
     try {
       const res = await MediVaultApi.request('/api/family');
       membersList = res.familyMembers || [];
-      renderTable(membersList);
+      renderCards(membersList);
     } catch (err) {
-      tableBody.innerHTML = `<tr><td colspan="5" class="empty-state text-danger">${MediVaultApi.escapeHtml(err.message)}</td></tr>`;
+      grid.innerHTML = `<div class="card empty-state text-danger" style="grid-column: 1 / -1;">${MediVaultApi.escapeHtml(err.message)}</div>`;
     }
   }
 
-  function renderTable(list) {
+  function renderCards(list) {
     if (list.length === 0) {
-      tableBody.innerHTML = `
-        <tr>
-          <td colspan="5" class="empty-state">
-            <h3>No family members added yet</h3>
-            <p>Add household members to assign and filter medicines by person.</p>
-          </td>
-        </tr>
+      grid.innerHTML = `
+        <div class="card empty-state" style="grid-column: 1 / -1;">
+          <h3>No family members added yet</h3>
+          <p>Add household members to assign and filter medicines by person.</p>
+        </div>
       `;
       return;
     }
 
-    tableBody.innerHTML = list.map((fm) => `
-      <tr>
-        <td><strong>${MediVaultApi.escapeHtml(fm.name)}</strong></td>
-        <td>${MediVaultApi.escapeHtml(fm.relationship)}</td>
-        <td>
-          <a href="medicines.html?familyMemberId=${encodeURIComponent(fm.id)}" class="badge badge-neutral">
-            ${fm.medicineCount} medicine(s)
-          </a>
-        </td>
-        <td class="text-secondary">${MediVaultApi.escapeHtml(fm.notes || '—')}</td>
-        <td>
-          <div class="table-actions">
+    grid.innerHTML = list.map((fm) => {
+      const initials = MediVaultLayout.getInitials(fm.name);
+      return `
+        <div class="family-card">
+          <div class="family-card-top">
+            <div class="family-avatar">${MediVaultApi.escapeHtml(initials)}</div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-weight: 700; color: var(--navy-900); font-size: 1rem;">${MediVaultApi.escapeHtml(fm.name)}</div>
+              <div class="text-muted" style="font-size: 0.82rem;">${MediVaultApi.escapeHtml(fm.relationship)}</div>
+            </div>
+            <span class="badge badge-neutral">${fm.medicineCount} med(s)</span>
+          </div>
+          <div class="text-secondary" style="font-size: 0.86rem; min-height: 20px;">
+            ${MediVaultApi.escapeHtml(fm.notes || 'No household notes added.')}
+          </div>
+          <div class="table-actions" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);">
+            <a href="medicines.html?familyMemberId=${encodeURIComponent(fm.id)}" class="btn btn-primary btn-sm">View Medicines</a>
             <button class="btn btn-outline btn-sm" data-edit="${fm.id}">Edit</button>
             <button class="btn btn-danger btn-sm" data-delete="${fm.id}">Delete</button>
           </div>
-        </td>
-      </tr>
-    `).join('');
+        </div>
+      `;
+    }).join('');
 
-    tableBody.querySelectorAll('[data-edit]').forEach((btn) => {
+    grid.querySelectorAll('[data-edit]').forEach((btn) => {
       btn.addEventListener('click', () => openModal(btn.dataset.edit));
     });
-    tableBody.querySelectorAll('[data-delete]').forEach((btn) => {
+    grid.querySelectorAll('[data-delete]').forEach((btn) => {
       btn.addEventListener('click', () => handleDelete(btn.dataset.delete));
     });
   }

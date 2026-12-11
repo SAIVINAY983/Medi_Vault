@@ -1,5 +1,5 @@
 /**
- * Dashboard page controller: loads real KPIs and lists from /api/dashboard.
+ * Dashboard Overview controller: loads real KPIs, alerts, recent medicines, and recent activity.
  */
 (async () => {
   const user = await MediVaultLayout.init();
@@ -8,7 +8,10 @@
   const alertBox = document.getElementById('dashboardAlert');
 
   try {
-    const data = await MediVaultApi.request('/api/dashboard');
+    const [data, actRes] = await Promise.all([
+      MediVaultApi.request('/api/dashboard'),
+      MediVaultApi.request('/api/activities')
+    ]);
     const summary = data.summary || {};
 
     document.getElementById('kpiTotal').textContent = summary.totalMedicines ?? 0;
@@ -19,6 +22,7 @@
     renderUpcomingList(data.upcomingExpiry || []);
     renderLowStockList(data.lowStockAlerts || []);
     renderRecentList(data.recentlyAdded || []);
+    renderRecentActivity((actRes.activities || []).slice(0, 5));
   } catch (err) {
     alertBox.textContent = err.message;
     alertBox.classList.remove('hidden');
@@ -65,36 +69,41 @@
   function renderRecentList(items) {
     const container = document.getElementById('recentMedicinesList');
     if (items.length === 0) {
-      container.innerHTML = '<div class="empty-state"><h3>No medicines added yet</h3><p>Click "+ Add Medicine" to start tracking your household vault.</p></div>';
+      container.innerHTML = '<div class="empty-state"><p>No medicines added yet.</p></div>';
       return;
     }
-    container.innerHTML = `
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Medicine</th>
-              <th>Category</th>
-              <th>Family Member</th>
-              <th>Quantity</th>
-              <th>Expiry Date</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${items.map((m) => `
-              <tr>
-                <td><strong>${MediVaultApi.escapeHtml(m.name)}</strong></td>
-                <td>${MediVaultApi.escapeHtml(m.category)}</td>
-                <td>${MediVaultApi.escapeHtml(m.familyMemberName)}</td>
-                <td>${m.quantity} ${m.lowStock ? '<span class="badge badge-low-stock">Low</span>' : ''}</td>
-                <td>${MediVaultApi.escapeHtml(m.expiryDate)}</td>
-                <td>${MediVaultApi.renderExpiryBadge(m.expiryStatus, m.daysUntilExpiry)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+    container.innerHTML = items.map((m) => `
+      <div class="preview-row" style="margin-bottom: 8px;">
+        <div>
+          <strong>${MediVaultApi.escapeHtml(m.name)}</strong>
+          <div class="text-muted" style="font-size: 0.78rem;">
+            ${MediVaultApi.escapeHtml(m.category)} &bull; ${MediVaultApi.escapeHtml(m.familyMemberName)}
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="badge badge-neutral">Qty: ${m.quantity}</span>
+          ${MediVaultApi.renderExpiryBadge(m.expiryStatus, m.daysUntilExpiry)}
+        </div>
       </div>
-    `;
+    `).join('');
+  }
+
+  function renderRecentActivity(items) {
+    const container = document.getElementById('recentActivityList');
+    if (items.length === 0) {
+      container.innerHTML = '<div class="empty-state"><p>No recent activity recorded.</p></div>';
+      return;
+    }
+    container.innerHTML = items.map((a) => `
+      <div class="preview-row" style="margin-bottom: 8px;">
+        <div>
+          <strong>${MediVaultApi.escapeHtml(a.description)}</strong>
+          <div class="text-muted" style="font-size: 0.76rem;">
+            ${MediVaultApi.escapeHtml(new Date(a.timestamp).toLocaleString())}
+          </div>
+        </div>
+        <span class="badge badge-neutral">${MediVaultApi.escapeHtml(a.activityType.replace('_', ' '))}</span>
+      </div>
+    `).join('');
   }
 })();

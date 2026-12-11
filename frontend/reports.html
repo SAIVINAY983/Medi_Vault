@@ -13,16 +13,26 @@
     <div class="main-wrapper">
       <header class="topbar" id="topbar"></header>
       <main class="main-content">
-        <div class="toolbar">
+        <div class="print-header" id="printHeader">
+          <h1 style="font-size: 1.4rem; color: #0F2942; margin-bottom: 4px;">MediVault Inventory Report</h1>
+          <div id="printMeta" style="font-size: 0.85rem; color: #475569;"></div>
+        </div>
+
+        <div class="toolbar no-print">
           <div class="toolbar-filters">
             <select id="reportTypeSelect" class="form-control">
               <option value="inventory">Complete Inventory Report</option>
               <option value="expired">Expired Medicine Report</option>
               <option value="upcoming">Upcoming Expiry Report (&le; 30 Days)</option>
               <option value="low-stock">Low-Stock Report</option>
+              <option value="family">Family-Wise Inventory Report</option>
+              <option value="purchases">Purchase &amp; Refill History Report</option>
             </select>
           </div>
-          <button class="btn btn-primary" id="exportCsvBtn">Export CSV</button>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-outline" id="printReportBtn">Print / Save as PDF</button>
+            <button class="btn btn-primary" id="exportCsvBtn">Export CSV</button>
+          </div>
         </div>
 
         <div class="card" style="margin-bottom: 18px;">
@@ -31,7 +41,7 @@
 
         <div class="table-wrap">
           <table class="data-table">
-            <thead>
+            <thead id="reportTableHead">
               <tr>
                 <th>Medicine</th>
                 <th>Category</th>

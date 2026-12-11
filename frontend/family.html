@@ -20,21 +20,8 @@
           <button class="btn btn-primary" id="openAddFamilyBtn">+ Add Family Member</button>
         </div>
 
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Relationship</th>
-                <th>Assigned Medicines</th>
-                <th>Notes</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="familyTableBody">
-              <tr><td colspan="5" class="empty-state">Loading family members...</td></tr>
-            </tbody>
-          </table>
+        <div id="familyCardsGrid" class="family-grid">
+          <div class="card empty-state">Loading family members...</div>
         </div>
       </main>
     </div>

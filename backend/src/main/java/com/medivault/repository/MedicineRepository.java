@@ -16,7 +16,8 @@ public class MedicineRepository {
     private static final String FILE_NAME = "medicines.csv";
     private static final List<String> HEADERS = List.of(
             "id", "userId", "name", "category", "familyMemberId", "batchNumber",
-            "quantity", "minThreshold", "expiryDate", "purchaseDate", "notes", "lastRefillDate", "createdAt"
+            "quantity", "minThreshold", "expiryDate", "purchaseDate", "notes", "lastRefillDate", "createdAt",
+            "archived", "archivedAt"
     );
 
     private final CsvStore store;
@@ -35,6 +36,8 @@ public class MedicineRepository {
             if (expiry == null) continue;
             int qty = parseIntSafe(row.get(6), 0);
             int min = parseIntSafe(row.get(7), 0);
+            boolean archived = row.size() >= 14 && "true".equalsIgnoreCase(row.get(13).trim());
+            String archivedAt = row.size() >= 15 ? row.get(14) : "";
             Medicine m = new Medicine(
                     row.get(0),
                     row.get(1),
@@ -48,7 +51,9 @@ public class MedicineRepository {
                     DateUtil.parseDate(row.get(9)),
                     row.get(10),
                     DateUtil.parseDate(row.get(11)),
-                    row.get(12)
+                    row.get(12),
+                    archived,
+                    archivedAt
             );
             medicinesById.put(m.getId(), m);
         }
@@ -78,7 +83,9 @@ public class MedicineRepository {
                     DateUtil.formatDate(m.getPurchaseDate()),
                     m.getNotes(),
                     DateUtil.formatDate(m.getLastRefillDate()),
-                    m.getCreatedAt()
+                    m.getCreatedAt(),
+                    String.valueOf(m.isArchived()),
+                    m.getArchivedAt()
             ));
         }
         store.writeRows(FILE_NAME, HEADERS, rows);
@@ -88,10 +95,23 @@ public class MedicineRepository {
         return medicinesById.get(id);
     }
 
+    /**
+     * Returns active (non-archived) medicines for a user.
+     */
     public synchronized List<Medicine> findAllByUserId(String userId) {
         List<Medicine> list = new ArrayList<>();
         for (Medicine m : medicinesById.values()) {
-            if (m.getUserId().equals(userId)) {
+            if (m.getUserId().equals(userId) && !m.isArchived()) {
+                list.add(m);
+            }
+        }
+        return list;
+    }
+
+    public synchronized List<Medicine> findArchivedByUserId(String userId) {
+        List<Medicine> list = new ArrayList<>();
+        for (Medicine m : medicinesById.values()) {
+            if (m.getUserId().equals(userId) && m.isArchived()) {
                 list.add(m);
             }
         }

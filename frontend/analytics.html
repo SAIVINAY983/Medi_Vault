@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics — MediVault</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+      <main class="main-content">
+        <div id="analyticsAlert" class="alert-banner alert-error hidden"></div>
+
+        <section class="kpi-grid" style="margin-bottom: 20px;">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Active Medicines</span></div>
+            <div class="kpi-value" id="anTotalActive">--</div>
+            <div class="kpi-sub">Tracked in active vault</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Categories Used</span></div>
+            <div class="kpi-value" id="anCategoriesCount">--</div>
+            <div class="kpi-sub">Distinct medicine types</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Healthy Stock</span></div>
+            <div class="kpi-value" id="anHealthyStock" style="color: var(--success-text);">--</div>
+            <div class="kpi-sub">Above min threshold</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Low-Stock Items</span></div>
+            <div class="kpi-value" id="anLowStock" style="color: var(--info-text);">--</div>
+            <div class="kpi-sub">Need replenishment</div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Medicine Distribution by Category</h2>
+            </div>
+            <div id="analyticsCategoryChart" class="chart-list">
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line" style="width: 80%;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Family-Wise Inventory</h2>
+            </div>
+            <div id="analyticsFamilyChart" class="chart-list">
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line" style="width: 70%;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Monthly Additions &amp; Refill Trends (6 Months)</h2>
+              <div style="display: flex; gap: 10px; font-size: 0.76rem; color: var(--text-muted);">
+                <span><strong style="color: var(--accent-primary);">&#9632;</strong> Added</span>
+                <span><strong style="color: var(--accent-secondary);">&#9632;</strong> Refilled</span>
+              </div>
+            </div>
+            <div id="analyticsTrendsChart" class="trend-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Expiry Trends Breakdown</h2>
+            </div>
+            <div id="analyticsHealthBreakdown" class="chart-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/analytics.js"></script>
+</body>
+</html>

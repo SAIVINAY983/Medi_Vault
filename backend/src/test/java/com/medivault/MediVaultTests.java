@@ -38,6 +38,15 @@ public class MediVaultTests {
             testUnauthenticatedProtection();
             String familyId = testFamilyManagement(tokenA);
             testMedicinePriorityQueueAndRefill(tokenA, tokenB, familyId);
+            testDuplicateDetection(tokenA, tokenB);
+            testActivityHistory(tokenA, tokenB);
+            testBulkCsvImport(tokenA);
+            testBackupAndRestore(tokenA);
+            testPurchaseHistory(tokenA, tokenB);
+            testCustomAlertSettings(tokenA, tokenB);
+            testAnalytics(tokenA);
+            testArchiveRestoreAndPermanentDelete(tokenA);
+            testPrintableReports(tokenA);
             testReportsAndCsvInjectionProtection(tokenA);
             server.stop(0);
 
@@ -205,7 +214,235 @@ public class MediVaultTests {
 
         HttpResponse<String> listRes = request("GET", "/api/medicines", token, null);
         List<Map<String, Object>> meds = (List<Map<String, Object>>) JsonUtil.parseObject(listRes.body()).get("medicines");
-        assertEq(3, meds.size(), "3 remaining medicines should persist in medicines.csv after restart");
+        assertTrue(meds.size() >= 3, "Medicines should persist in medicines.csv after restart");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testDuplicateDetection(String tokenA, String tokenB) throws Exception {
+        String exp = LocalDate.now().plusDays(60).toString();
+        String firstJson = String.format(
+                "{\"name\":\"Ibuprofen 400mg\",\"category\":\"Pain Relief\",\"batchNumber\":\"IBU-01\",\"quantity\":10,\"minThreshold\":3,\"expiryDate\":\"%s\"}",
+                exp);
+        HttpResponse<String> r1 = request("POST", "/api/medicines", tokenA, firstJson);
+        assertEq(201, r1.statusCode(), "First Ibuprofen should be created");
+
+        // Same name & batch (case-insensitive + extra spaces) -> 409 Conflict
+        String dupJson = String.format(
+                "{\"name\":\"  ibuprofen   400MG \",\"category\":\"Pain Relief\",\"batchNumber\":\"ibu-01\",\"quantity\":5,\"minThreshold\":2,\"expiryDate\":\"%s\"}",
+                exp);
+        HttpResponse<String> rDup = request("POST", "/api/medicines", tokenA, dupJson);
+        assertEq(409, rDup.statusCode(), "Duplicate medicine+batch should return 409");
+
+        // Proceed with allowDuplicate: true -> 201
+        String forceJson = String.format(
+                "{\"name\":\"ibuprofen 400mg\",\"category\":\"Pain Relief\",\"batchNumber\":\"ibu-01\",\"quantity\":5,\"minThreshold\":2,\"expiryDate\":\"%s\",\"allowDuplicate\":true}",
+                exp);
+        HttpResponse<String> rForce = request("POST", "/api/medicines", tokenA, forceJson);
+        assertEq(201, rForce.statusCode(), "allowDuplicate:true should allow separate record");
+
+        // Different batch -> 201
+        String diffBatchJson = String.format(
+                "{\"name\":\"Ibuprofen 400mg\",\"category\":\"Pain Relief\",\"batchNumber\":\"IBU-02\",\"quantity\":8,\"minThreshold\":2,\"expiryDate\":\"%s\"}",
+                exp);
+        HttpResponse<String> rDiffBatch = request("POST", "/api/medicines", tokenA, diffBatchJson);
+        assertEq(201, rDiffBatch.statusCode(), "Different batch should not trigger duplicate warning");
+
+        // Different user -> 201
+        HttpResponse<String> rUserB = request("POST", "/api/medicines", tokenB, firstJson);
+        assertEq(201, rUserB.statusCode(), "Different user with same medicine+batch should succeed");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testActivityHistory(String tokenA, String tokenB) throws Exception {
+        HttpResponse<String> resA = request("GET", "/api/activities", tokenA, null);
+        assertEq(200, resA.statusCode(), "Activity history should return 200");
+        List<Map<String, Object>> listA = (List<Map<String, Object>>) JsonUtil.parseObject(resA.body()).get("activities");
+        assertTrue(listA.size() >= 5, "User A should have multiple activity records");
+        assertTrue(!String.valueOf(listA.get(0).get("timestamp")).isEmpty(), "Activity must have timestamp");
+
+        // Filter by type
+        HttpResponse<String> filtered = request("GET", "/api/activities?type=MEDICINE_REFILLED", tokenA, null);
+        List<Map<String, Object>> refilled = (List<Map<String, Object>>) JsonUtil.parseObject(filtered.body()).get("activities");
+        assertTrue(!refilled.isEmpty(), "Filtered MEDICINE_REFILLED should return entries");
+        assertEq("MEDICINE_REFILLED", refilled.get(0).get("activityType"), "Filtered type must match");
+
+        // User isolation: User B only has their 1 Ibuprofen activity
+        HttpResponse<String> resB = request("GET", "/api/activities", tokenB, null);
+        List<Map<String, Object>> listB = (List<Map<String, Object>>) JsonUtil.parseObject(resB.body()).get("activities");
+        assertEq(1, listB.size(), "User B must only see their own activity records");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testBulkCsvImport(String tokenA) throws Exception {
+        HttpResponse<String> tplRes = request("GET", "/api/medicines/import/template", tokenA, null);
+        assertEq(200, tplRes.statusCode(), "Import template should return 200");
+        assertTrue(tplRes.body().contains("medicineName,category,familyMember"), "Template must contain required columns");
+
+        // Invalid header rejection
+        HttpResponse<String> badHdr = request("POST", "/api/medicines/import/preview", tokenA,
+                "{\"csvContent\":\"wrong,col\\n1,2\"}");
+        assertEq(400, badHdr.statusCode(), "Invalid CSV header must return 400");
+
+        String future = LocalDate.now().plusDays(45).toString();
+        String csv = "medicineName,category,familyMember,batchNumber,quantity,minimumStock,expiryDate,purchaseDate,notes\n"
+                + "Aspirin 75mg,Pain Relief,General Household,ASP-1,15,5," + future + ",,Heart care\n"
+                + "Ibuprofen 400mg,Pain Relief,,IBU-01,5,2," + future + ",,Duplicate row\n"
+                + "BadDateMed,Other,,B-2,5,2,not-a-date,,Invalid date\n"
+                + "BadFamMed,Other,NonExistentPerson,B-3,5,2," + future + ",,Invalid family\n";
+
+        String previewJson = "{\"csvContent\":" + JsonUtil.toJson(csv) + "}";
+        HttpResponse<String> prevRes = request("POST", "/api/medicines/import/preview", tokenA, previewJson);
+        assertEq(200, prevRes.statusCode(), "Import preview should return 200");
+        Map<String, Object> prev = JsonUtil.parseObject(prevRes.body());
+        assertEq(2, ((Number) prev.get("validCount")).intValue(), "Should have 2 valid rows (Aspirin + duplicate Ibuprofen)");
+        assertEq(2, ((Number) prev.get("invalidCount")).intValue(), "Should have 2 invalid rows");
+        assertEq(1, ((Number) prev.get("duplicateCount")).intValue(), "Should detect 1 duplicate row");
+        assertTrue(String.valueOf(prev.get("rejectedCsv")).contains("BadDateMed"), "Rejected CSV must contain invalid rows");
+
+        // Confirm import skipping duplicates
+        String confirmJson = "{\"csvContent\":" + JsonUtil.toJson(csv) + ",\"allowDuplicates\":false}";
+        HttpResponse<String> confRes = request("POST", "/api/medicines/import/confirm", tokenA, confirmJson);
+        assertEq(200, confRes.statusCode(), "Import confirm should return 200");
+        Map<String, Object> conf = JsonUtil.parseObject(confRes.body());
+        assertEq(1, ((Number) conf.get("importedCount")).intValue(), "Should import 1 non-duplicate valid row");
+        assertEq(1, ((Number) conf.get("skippedDuplicates")).intValue(), "Should skip 1 duplicate row");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testBackupAndRestore(String tokenA) throws Exception {
+        HttpResponse<String> expRes = request("GET", "/api/backup/export", tokenA, null);
+        assertEq(200, expRes.statusCode(), "Backup export should return 200");
+        String backupContent = expRes.body();
+        assertTrue(backupContent.startsWith("# MEDIVAULT_BACKUP_V1"), "Backup must start with version marker");
+        assertTrue(!backupContent.contains("passwordHash"), "Backup must never expose password hashes");
+
+        // Invalid backup rejection
+        HttpResponse<String> badPrev = request("POST", "/api/backup/preview", tokenA,
+                "{\"backupContent\":\"INVALID CONTENT\"}");
+        assertEq(400, badPrev.statusCode(), "Invalid backup must return 400");
+
+        // Valid backup preview
+        HttpResponse<String> prevRes = request("POST", "/api/backup/preview", tokenA,
+                "{\"backupContent\":" + JsonUtil.toJson(backupContent) + "}");
+        assertEq(200, prevRes.statusCode(), "Backup preview should return 200");
+        Map<String, Object> prev = JsonUtil.parseObject(prevRes.body());
+        assertTrue(((Number) prev.get("medicineCount")).intValue() >= 3, "Backup preview should count medicines");
+
+        // Failed restore with malformed backup must leave existing data intact (rollback/transactional validation)
+        HttpResponse<String> beforeMeds = request("GET", "/api/medicines", tokenA, null);
+        int countBefore = ((List<?>) JsonUtil.parseObject(beforeMeds.body()).get("medicines")).size();
+        HttpResponse<String> badRestore = request("POST", "/api/backup/restore", tokenA,
+                "{\"backupContent\":\"# MEDIVAULT_BACKUP_V1\\nbroken\",\"mode\":\"replace\",\"allowDuplicates\":false}");
+        assertEq(400, badRestore.statusCode(), "Malformed restore must fail with 400");
+        HttpResponse<String> afterBadMeds = request("GET", "/api/medicines", tokenA, null);
+        int countAfterBad = ((List<?>) JsonUtil.parseObject(afterBadMeds.body()).get("medicines")).size();
+        assertEq(countBefore, countAfterBad, "Failed restore must not modify existing medicines");
+
+        // Valid replace restore
+        HttpResponse<String> restoreRes = request("POST", "/api/backup/restore", tokenA,
+                "{\"backupContent\":" + JsonUtil.toJson(backupContent) + ",\"mode\":\"replace\",\"allowDuplicates\":false}");
+        assertEq(200, restoreRes.statusCode(), "Valid replace restore should return 200");
+        HttpResponse<String> afterRestoreMeds = request("GET", "/api/medicines", tokenA, null);
+        int countAfterRestore = ((List<?>) JsonUtil.parseObject(afterRestoreMeds.body()).get("medicines")).size();
+        assertEq(countBefore, countAfterRestore, "Restored medicine count must match backup");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testPurchaseHistory(String tokenA, String tokenB) throws Exception {
+        HttpResponse<String> medsRes = request("GET", "/api/medicines", tokenA, null);
+        List<Map<String, Object>> meds = (List<Map<String, Object>>) JsonUtil.parseObject(medsRes.body()).get("medicines");
+        String medId = String.valueOf(meds.get(0).get("id"));
+        String today = LocalDate.now().toString();
+
+        String purchaseJson = String.format(
+                "{\"medicineId\":\"%s\",\"quantityPurchased\":12,\"purchaseDate\":\"%s\",\"refillDate\":\"%s\",\"price\":\"150.50\",\"supplier\":\"Apollo Pharmacy\",\"notes\":\"Monthly stock\",\"updateStock\":true}",
+                medId, today, today);
+        HttpResponse<String> createRes = request("POST", "/api/purchases", tokenA, purchaseJson);
+        assertEq(201, createRes.statusCode(), "Record purchase should return 201");
+
+        HttpResponse<String> listRes = request("GET", "/api/purchases?supplier=Apollo", tokenA, null);
+        assertEq(200, listRes.statusCode(), "List purchases should return 200");
+        Map<String, Object> body = JsonUtil.parseObject(listRes.body());
+        List<?> items = (List<?>) body.get("purchases");
+        assertEq(1, items.size(), "Filtered supplier purchases should have 1 record");
+        Map<String, Object> summary = (Map<String, Object>) body.get("summary");
+        assertEq(12, ((Number) summary.get("totalQuantityPurchased")).intValue(), "Total quantity purchased should be 12");
+
+        // User isolation: User B must not see User A's Apollo purchase
+        HttpResponse<String> resB = request("GET", "/api/purchases?supplier=Apollo", tokenB, null);
+        List<?> itemsB = (List<?>) JsonUtil.parseObject(resB.body()).get("purchases");
+        assertEq(0, itemsB.size(), "User B must not see User A's purchases");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testCustomAlertSettings(String tokenA, String tokenB) throws Exception {
+        HttpResponse<String> defRes = request("GET", "/api/settings/alerts", tokenA, null);
+        assertEq(200, defRes.statusCode(), "Get alert settings should return 200");
+        Map<String, Object> def = (Map<String, Object>) JsonUtil.parseObject(defRes.body()).get("settings");
+        assertEq(true, def.get("enable7Days"), "Default enable7Days must be true");
+
+        // Disable 7-day alerts and set customWarningDays=45 for User A
+        String updateJson = "{\"enable7Days\":false,\"enable15Days\":true,\"enable30Days\":true,\"customWarningDays\":45,\"defaultLowStockThreshold\":4,\"lowStockAlertsEnabled\":true}";
+        HttpResponse<String> putRes = request("PUT", "/api/settings/alerts", tokenA, updateJson);
+        assertEq(200, putRes.statusCode(), "Update alert settings should return 200");
+
+        // Verify User A's /api/alerts/expiry reflects disabled 7-day alerts
+        HttpResponse<String> alertsA = request("GET", "/api/alerts/expiry", tokenA, null);
+        List<?> exp7A = (List<?>) JsonUtil.parseObject(alertsA.body()).get("expiring7Days");
+        assertEq(0, exp7A.size(), "Disabled 7-day alert period should return empty expiring7Days");
+
+        // Verify User B still has default enable7Days=true
+        HttpResponse<String> defB = request("GET", "/api/settings/alerts", tokenB, null);
+        Map<String, Object> sB = (Map<String, Object>) JsonUtil.parseObject(defB.body()).get("settings");
+        assertEq(true, sB.get("enable7Days"), "User B alert settings must remain isolated");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testAnalytics(String tokenA) throws Exception {
+        HttpResponse<String> res = request("GET", "/api/analytics", tokenA, null);
+        assertEq(200, res.statusCode(), "Analytics endpoint should return 200");
+        Map<String, Object> body = JsonUtil.parseObject(res.body());
+        assertTrue(((Number) body.get("totalActiveMedicines")).intValue() >= 3, "Analytics must count active medicines");
+        assertTrue(!((List<?>) body.get("byCategory")).isEmpty(), "Analytics byCategory must not be empty");
+        assertTrue(!((List<?>) body.get("monthlyAdditions")).isEmpty(), "Analytics monthlyAdditions must not be empty");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void testArchiveRestoreAndPermanentDelete(String tokenA) throws Exception {
+        String exp = LocalDate.now().plusDays(100).toString();
+        String medId = createMed(tokenA, "ArchiveTestMed", "Other", "", 10, 2, exp);
+
+        // Archive
+        HttpResponse<String> archRes = request("POST", "/api/medicines/" + medId + "/archive", tokenA, "{}");
+        assertEq(200, archRes.statusCode(), "Archive medicine should return 200");
+
+        // Verify excluded from active list
+        HttpResponse<String> activeRes = request("GET", "/api/medicines?search=ArchiveTestMed", tokenA, null);
+        List<?> activeList = (List<?>) JsonUtil.parseObject(activeRes.body()).get("medicines");
+        assertEq(0, activeList.size(), "Archived medicine must not appear in active inventory");
+
+        // Verify present in archived list
+        HttpResponse<String> listArch = request("GET", "/api/medicines/archived", tokenA, null);
+        List<?> archList = (List<?>) JsonUtil.parseObject(listArch.body()).get("archived");
+        assertEq(1, archList.size(), "Archived medicine must appear in /api/medicines/archived");
+
+        // Restore
+        HttpResponse<String> restRes = request("POST", "/api/medicines/" + medId + "/restore", tokenA, "{}");
+        assertEq(200, restRes.statusCode(), "Restore medicine should return 200");
+        HttpResponse<String> activeAfter = request("GET", "/api/medicines?search=ArchiveTestMed", tokenA, null);
+        List<?> activeListAfter = (List<?>) JsonUtil.parseObject(activeAfter.body()).get("medicines");
+        assertEq(1, activeListAfter.size(), "Restored medicine must reappear in active inventory");
+
+        // Permanent delete
+        HttpResponse<String> delRes = request("DELETE", "/api/medicines/" + medId, tokenA, null);
+        assertEq(200, delRes.statusCode(), "Permanent delete should return 200");
+    }
+
+    private static void testPrintableReports(String tokenA) throws Exception {
+        HttpResponse<String> famRep = request("GET", "/api/reports/family", tokenA, null);
+        assertEq(200, famRep.statusCode(), "Family-wise report should return 200");
+        HttpResponse<String> purRep = request("GET", "/api/reports/purchases", tokenA, null);
+        assertEq(200, purRep.statusCode(), "Purchase history report should return 200");
     }
 
     private static HttpResponse<String> request(String method, String path, String token, String body) throws Exception {

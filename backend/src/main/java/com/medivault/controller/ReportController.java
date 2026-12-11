@@ -48,6 +48,10 @@ public class ReportController implements HttpHandler {
             sendReportJson(exchange, user.getId(), "upcoming");
         } else if ("/api/reports/low-stock".equals(path)) {
             sendReportJson(exchange, user.getId(), "low-stock");
+        } else if ("/api/reports/family".equals(path)) {
+            sendReportJson(exchange, user.getId(), "family");
+        } else if ("/api/reports/purchases".equals(path)) {
+            sendReportJson(exchange, user.getId(), "purchases");
         } else if ("/api/reports/export".equals(path)) {
             Map<String, String> q = HttpUtil.parseQueryParams(exchange);
             String type = q.getOrDefault("type", "inventory");
